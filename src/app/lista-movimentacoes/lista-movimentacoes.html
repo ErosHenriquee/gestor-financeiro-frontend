@@ -1,0 +1,38 @@
+<h2>Movimentações</h2>
+
+<!-- Saldo: verde se positivo, vermelho se negativo -->
+<p class="saldo" [class.positivo]="saldo() >= 0" [class.negativo]="saldo() < 0">
+  Saldo: {{ formatarValor(saldo()) }}
+</p>
+
+<!-- Filtro por categoria: o texto digitado é enviado para a API -->
+<div class="filtro">
+  <input type="text" placeholder="Filtrar por categoria" [(ngModel)]="categoriaFiltro">
+  <button (click)="carregar()">Filtrar</button>
+  <button (click)="limparFiltro()">Limpar</button>
+</div>
+
+@if (movimentacoes().length === 0) {
+  <p>Nenhuma movimentação encontrada.</p>
+}
+
+<!-- @for repete o bloco para cada movimentação da lista -->
+@for (mov of movimentacoes(); track mov.id) {
+  <div class="card" [style.border-left-color]="corCategoria(mov.categoria)">
+
+    <!-- Etiqueta da categoria, com a cor própria dela -->
+    <span class="categoria" [style.background-color]="corCategoria(mov.categoria)">
+      {{ mov.categoria }}
+    </span>
+
+    <strong>{{ mov.descricao }}</strong>
+    <span>{{ formatarData(mov.data) }}</span>
+
+    <!-- Receita em verde (+), despesa em vermelho (-) -->
+    <span [class.receita]="mov.tipo === 'RECEITA'" [class.despesa]="mov.tipo === 'DESPESA'">
+      {{ mov.tipo === 'DESPESA' ? '-' : '+' }} {{ formatarValor(mov.valor) }}
+    </span>
+
+    <button (click)="excluir(mov.id)">Excluir</button>
+  </div>
+}
